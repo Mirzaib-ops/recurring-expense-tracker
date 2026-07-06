@@ -8,8 +8,13 @@ data class Expense(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val name: String,
+    val description: String = "",
     val amount: Double,
     val category: String,
-    val frequency: String,
-    val nextDueDate: Long
+    val recurrenceValue: Int = 1,
+    val recurrenceUnit: String = "Month",
+    val nextDueDate: Long,
+    val color: Int = 0xFF4CAF50.toInt(), // Default Green
+    val reminderEnabled: Boolean = true,
+    val reminderDaysBefore: Int = 0
 )
