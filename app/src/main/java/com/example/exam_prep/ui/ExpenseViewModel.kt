@@ -31,22 +31,41 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
         )
     }
 
-    fun addExpense(name: String, amount: Double, category: String, frequency: String, dueDate: Long) {
+    fun addExpense(
+        name: String,
+        description: String,
+        amount: Double,
+        category: String,
+        recurrenceValue: Int,
+        recurrenceUnit: String,
+        dueDate: Long,
+        color: Int,
+        reminderEnabled: Boolean,
+        reminderDaysBefore: Int
+    ) {
         viewModelScope.launch {
             val expense = Expense(
                 name = name,
+                description = description,
                 amount = amount,
                 category = category,
-                frequency = frequency,
-                nextDueDate = dueDate
+                recurrenceValue = recurrenceValue,
+                recurrenceUnit = recurrenceUnit,
+                nextDueDate = dueDate,
+                color = color,
+                reminderEnabled = reminderEnabled,
+                reminderDaysBefore = reminderDaysBefore
             )
             repository.insert(expense)
-            scheduleReminder(expense)
+            if (reminderEnabled) {
+                scheduleReminder(expense)
+            }
         }
     }
 
     private fun scheduleReminder(expense: Expense) {
-        val delay = expense.nextDueDate - System.currentTimeMillis()
+        val reminderTime = expense.nextDueDate - (expense.reminderDaysBefore * 24 * 60 * 60 * 1000L)
+        val delay = reminderTime - System.currentTimeMillis()
         if (delay > 0) {
             val workRequest = OneTimeWorkRequestBuilder<ScheduleWorker>()
                 .setInitialDelay(delay, TimeUnit.MILLISECONDS)
